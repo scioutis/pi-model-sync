@@ -1,0 +1,8 @@
+[
+	{
+		"name": "my-gateway",
+		"baseUrl": "http://localhost:4000/v1",
+		"apiKey": "$MY_GATEWAY_KEY",
+		"api": "openai-completions"
+	}
+]
