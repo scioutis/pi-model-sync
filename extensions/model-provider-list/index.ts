@@ -1,5 +1,5 @@
 /**
- * openai-models — pi provider extension.
+ * model-provider-list — pi provider extension.
  *
  * Registers each endpoint in providers.json as an OpenAI-compatible provider.
  * Model lists are cached on disk (models-cache.json) and only refreshed when
@@ -45,7 +45,7 @@ export default async function (pi: ExtensionAPI) {
   for (const cfg of providers) register(cfg, cache[cfg.name] ?? []);
 
   pi.registerCommand("model-sync", {
-    description: "Fetch live models from every openai-models provider and update the cache",
+    description: "Fetch live models from every registered provider and update the cache",
     handler: async (_args, ctx: ExtensionContext) => {
       const report: string[] = [];
       // Per-provider isolation: one dead gateway must not block the rest.

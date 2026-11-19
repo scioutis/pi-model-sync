@@ -1,5 +1,5 @@
 /**
- * openai-models — pi provider extension (pure logic, no pi imports).
+ * model-provider-list — pi provider extension (pure logic, no pi imports).
  *
  * Reads a config of OpenAI-compatible endpoints, fetches each one's live
  * /v1/models list, and maps it into pi model definitions. Kept free of any
@@ -194,14 +194,14 @@ export async function fetchModels(
 export function loadProviders(): ProviderConfig[] {
   const path = configPath();
   if (!existsSync(path)) {
-    console.error(`[openai-models] config not found: ${path}`);
+    console.error(`[model-provider-list] config not found: ${path}`);
     return [];
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(path, "utf8"));
   } catch (e) {
-    console.error(`[openai-models] failed to parse ${path}: ${(e as Error).message}`);
+    console.error(`[model-provider-list] failed to parse ${path}: ${(e as Error).message}`);
     return [];
   }
   const arr: unknown[] = Array.isArray(parsed)

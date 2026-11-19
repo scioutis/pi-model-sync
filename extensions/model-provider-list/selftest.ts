@@ -1,5 +1,5 @@
 /**
- * openai-models self-check. Runs the pure mapping/parsing/fetch logic against
+ * model-provider-list self-check. Runs the pure mapping/parsing/fetch logic against
  * mocks — no live gateway needed.
  *
  *   node --experimental-strip-types selftest.ts
@@ -201,7 +201,7 @@ delete process.env.OPENAI_MODELS_CACHE;
   }
   assert.ok(cancelled, "expected pre-aborted signal to reject");
 
-  console.log("openai-models selftest: all assertions passed");
+  console.log("model-provider-list selftest: all assertions passed");
 })().catch((e) => {
   console.error("SELFTEST FAILED:", e);
   process.exit(1);

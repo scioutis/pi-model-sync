@@ -2,6 +2,6 @@
 node_modules/
 *.log
 # user-local: real API keys / endpoint config
-extensions/openai-models/providers.json
+extensions/model-provider-list/providers.json
 # runtime cache, rebuilt by /model-sync
-extensions/openai-models/models-cache.json
+extensions/model-provider-list/models-cache.json

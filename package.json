@@ -1,15 +1,15 @@
 {
-	"name": "pi-openai-models",
+	"name": "pi-model-provider-list",
 	"version": "1.0.0",
 	"description": "Pi extension that registers OpenAI-compatible gateways as pi providers with cached model discovery via /model-sync — no network on startup.",
 	"type": "module",
 	"keywords": ["pi-package"],
 	"license": "MIT",
 	"scripts": {
-		"test": "node --experimental-strip-types extensions/openai-models/selftest.ts"
+		"test": "node --experimental-strip-types extensions/model-provider-list/selftest.ts"
 	},
 	"pi": {
-		"extensions": ["./extensions/openai-models/index.ts"]
+		"extensions": ["./extensions/model-provider-list/index.ts"]
 	},
 	"peerDependencies": {
 		"@earendil-works/pi-coding-agent": "*"
