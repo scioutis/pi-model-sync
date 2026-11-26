@@ -5,6 +5,10 @@
 	"type": "module",
 	"keywords": ["pi-package"],
 	"license": "MIT",
+	"files": ["extensions"],
+	"engines": {
+		"node": ">=18"
+	},
 	"scripts": {
 		"test": "node --experimental-strip-types extensions/model-provider-list/selftest.ts"
 	},

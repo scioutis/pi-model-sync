@@ -23,7 +23,7 @@ cache is written to the agent dir too.
 [
   {
     "name": "my-gateway",                 // shown in /model
-    "baseUrl": "http://localhost:4000/v1", // OpenAI root: serves /models + /chat/completions
+    "baseUrl": "https://your-gateway.example.com/v1", // OpenAI root: serves /models + /chat/completions. Any gateway URL — local or remote.
     "apiKey": "$MY_GATEWAY_KEY",          // literal, $ENV/${ENV}, or !command. Dummy (e.g. "ollama") for no-auth servers.
     "api": "openai-completions",          // optional. default "openai-completions"; use "openai-responses" for a Responses API
     "headers": { "X-Extra": "..." },       // optional extra request headers
@@ -52,9 +52,6 @@ cache is written to the agent dir too.
 2. Start pi (auto-discovers the extension).
 3. Run **`/model-sync`** to fetch each gateway's live model list and write it
    to `models-cache.json`. This is the only step that talks to the network.
-4. `/model` → pick a model. `Ctrl+S` saves it as your default; `Ctrl+P` cycles.
-   The list is the cached snapshot — re-run `/model-sync` after a gateway gains
-   or loses models.
 
 ### Cache
 
