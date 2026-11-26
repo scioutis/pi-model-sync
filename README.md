@@ -6,18 +6,27 @@ live model list and cache it on disk; pi then serves that cache — so you pick
 from whatever models each gateway actually serves, via the built-in **`/model`**
 picker, **`Ctrl+P`** cycling, and **`pi --list-models`**.
 
-No custom UI, no dependencies, and **no network on startup**. Two code files:
-`index.ts` (pi glue) + `lib.ts` (pure logic).
+Works with any OpenAI-compatible endpoint — any gateway URL, local or remote.
+No custom UI, no dependencies, and **no network on startup**.
+
+## Install
+
+Install it as a pi package from git or a local path:
+
+```
+pi install git:github.com/scioutis/pi-model-sync
+pi install ./pi-model-sync
+```
+
+Pi loads the extension on startup automatically.
 
 ## Configure
 
-Edit `~/.pi/agent/providers.json` (one entry per endpoint). Override the
-location with `$OPENAI_MODELS_CONFIG`.
-
-The file lives in the pi agent dir (`$PI_CODING_AGENT_DIR`, default
-`~/.pi/agent`), not in this repo — copy `providers.example.json` from here to
-`~/.pi/agent/providers.json` to get started. The `models-cache.json` runtime
-cache is written to the agent dir too.
+Create `~/.pi/agent/providers.json` (one entry per endpoint) — start from
+`providers.example.json` in this repo. Override the config location with
+`$OPENAI_MODELS_CONFIG` and the cache location with `$OPENAI_MODELS_CACHE`
+(both default to the pi agent dir, `$PI_CODING_AGENT_DIR`, default
+`~/.pi/agent`).
 
 ```jsonc
 [
@@ -38,9 +47,9 @@ cache is written to the agent dir too.
 
 ### Per-model values, in priority order
 
-- **name** — server `name` → override → model `id`.
-- **contextWindow** — per-model override → server `context_window`/`context_length`/`max_context_length` → `defaults.contextWindow` → `32768`.
-- **maxTokens** — per-model override → server `max_tokens` → `defaults.maxTokens` → `8192`.
+- **name** — per-model override → server `name`/`display_name` → model `id`.
+- **contextWindow** — per-model override → server `max_input_tokens`/`context_window`/`context_length`/`max_context_length` → `defaults.contextWindow` → `32768`.
+- **maxTokens** — per-model override → server `max_output_tokens`/`max_tokens` → `defaults.maxTokens` → `8192`.
 - **input** — per-model override → `["text"]`.
 - **reasoning** — per-model override → `false`.
 - **cost** — per-model override → all zeros.
@@ -49,31 +58,21 @@ cache is written to the agent dir too.
 
 1. Point `providers.json` at your gateway(s) and make the API key resolvable
    (env var, literal, or command).
-2. Start pi (auto-discovers the extension).
+2. Start pi — it reads the on-disk cache, never the network.
 3. Run **`/model-sync`** to fetch each gateway's live model list and write it
    to `models-cache.json`. This is the only step that talks to the network.
+   Re-running it re-fetches and re-registers live (no `/reload` needed).
 
 ### Cache
 
-- File: `models-cache.json` in the pi agent dir (override with
-  `$OPENAI_MODELS_CACHE`). Maps provider name → discovered models.
-- Startup reads the cache (no network). An empty/absent cache means a provider
-  shows no models until the first `/model-sync`.
-- A provider whose fetch fails during `/model-sync` keeps its last cached list;
-  a provider that was never synced shows none.
+- File: `models-cache.json` in the pi agent dir. Maps provider name → discovered models.
+- An empty/absent cache means a provider shows no models until the first `/model-sync`.
+- Per-provider isolation: during `/model-sync` a dead gateway is reported in the
+  notification and keeps its last cached list, without blocking the others
+  (4s cap each); a provider that was never synced shows none.
 
 ## Test the logic (no gateway needed)
 
 ```
-node --experimental-strip-types selftest.ts
+npm test   # or: node --experimental-strip-types extensions/model-provider-list/selftest.ts
 ```
-
-## Notes
-
-- **`/model-sync`** is the only network step; startup and the `/model` picker
-  read the on-disk cache. Re-running `/model-sync` re-fetches and re-registers
-  live (no `/reload` needed).
-- Per-provider isolation: during `/model-sync` a dead gateway is reported in the
-  notification and keeps its last cache, without blocking the others (4s cap each).
-- Vision / reasoning are not auto-detected from model ids — add a `models`
-  override for those (see config above).
