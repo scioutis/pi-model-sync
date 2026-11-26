@@ -1,5 +1,5 @@
 {
-	"name": "pi-model-provider-list",
+	"name": "pi-model-sync",
 	"version": "1.0.0",
 	"description": "Pi extension that registers OpenAI-compatible gateways as pi providers with cached model discovery via /model-sync — no network on startup.",
 	"type": "module",

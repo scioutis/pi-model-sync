@@ -1,4 +1,4 @@
-# pi-model-provider-list (pi extension)
+# pi-model-sync (pi extension)
 
 Registers the OpenAI-compatible endpoints in `providers.json` as pi providers
 with **cached model discovery**: run **`/model-sync`** to fetch each gateway's
