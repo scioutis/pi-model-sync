@@ -7,8 +7,8 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { homedir } from "node:os";
 
 export type ModelInput = "text" | "image";
 
@@ -77,20 +77,23 @@ interface RawModel {
   max_tokens?: number;
 }
 
-const baseDir = dirname(fileURLToPath(import.meta.url));
-
 export const DEFAULT_CONTEXT_WINDOW = 32768;
 export const DEFAULT_MAX_TOKENS = 8192;
 export const REFRESH_TIMEOUT_MS = 4000;
 
-/** Location of providers.json: $OPENAI_MODELS_CONFIG, else next to this file. */
-export function configPath(): string {
-  return process.env.OPENAI_MODELS_CONFIG || join(baseDir, "providers.json");
+/** The pi agent directory ($PI_CODING_AGENT_DIR, else ~/.pi/agent). */
+export function agentDir(): string {
+  return process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
 }
 
-/** Location of the model cache: $OPENAI_MODELS_CACHE, else next to this file. */
+/** Location of providers.json: $OPENAI_MODELS_CONFIG, else the pi agent dir. */
+export function configPath(): string {
+  return process.env.OPENAI_MODELS_CONFIG || join(agentDir(), "providers.json");
+}
+
+/** Location of the model cache: $OPENAI_MODELS_CACHE, else the pi agent dir. */
 export function cachePath(): string {
-  return process.env.OPENAI_MODELS_CACHE || join(baseDir, "models-cache.json");
+  return process.env.OPENAI_MODELS_CACHE || join(agentDir(), "models-cache.json");
 }
 
 /**
@@ -100,7 +103,8 @@ export function cachePath(): string {
 export function resolveKey(value: string | undefined): string | undefined {
   if (value == null) return value;
   if (value.startsWith("!")) {
-    const out = execSync(value.slice(1), { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    // timeout: a !command that hangs would otherwise freeze the whole pi process
+    const out = execSync(value.slice(1), { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: REFRESH_TIMEOUT_MS });
     return out.trim();
   }
   return value
@@ -161,6 +165,7 @@ export async function fetchModels(
   cfg: ProviderConfig,
   signal?: AbortSignal,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = REFRESH_TIMEOUT_MS,
 ): Promise<MappedModel[]> {
   const url = cfg.baseUrl.replace(/\/+$/, "") + "/models";
   const headers: Record<string, string> = { ...(cfg.headers ?? {}) };
@@ -172,7 +177,7 @@ export async function fetchModels(
   const timer = setTimeout(() => {
     timedOut = true;
     ctrl.abort();
-  }, REFRESH_TIMEOUT_MS);
+  }, timeoutMs);
   const onAbort = () => ctrl.abort();
   if (signal?.aborted) ctrl.abort();
   else signal?.addEventListener("abort", onAbort, { once: true });
@@ -182,7 +187,7 @@ export async function fetchModels(
     return parseModelsBody(await res.json(), cfg);
   } catch (e) {
     // Distinguish a real deadline from a caller-initiated cancellation (benign).
-    if (timedOut) throw new Error(`timed out after ${REFRESH_TIMEOUT_MS}ms`);
+    if (timedOut) throw new Error(`timed out after ${timeoutMs}ms`);
     throw e;
   } finally {
     clearTimeout(timer);

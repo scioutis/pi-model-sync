@@ -11,11 +11,13 @@ No custom UI, no dependencies, and **no network on startup**. Two code files:
 
 ## Configure
 
-Edit `providers.json` (one entry per endpoint). Override the location with
-`$OPENAI_MODELS_CONFIG`.
+Edit `~/.pi/agent/providers.json` (one entry per endpoint). Override the
+location with `$OPENAI_MODELS_CONFIG`.
 
-`providers.json` and `models-cache.json` are gitignored — start from
-`providers.example.json` next to the code.
+The file lives in the pi agent dir (`$PI_CODING_AGENT_DIR`, default
+`~/.pi/agent`), not in this repo — copy `providers.example.json` from here to
+`~/.pi/agent/providers.json` to get started. The `models-cache.json` runtime
+cache is written to the agent dir too.
 
 ```jsonc
 [
@@ -56,7 +58,7 @@ Edit `providers.json` (one entry per endpoint). Override the location with
 
 ### Cache
 
-- File: `models-cache.json` next to the extension (override with
+- File: `models-cache.json` in the pi agent dir (override with
   `$OPENAI_MODELS_CACHE`). Maps provider name → discovered models.
 - Startup reads the cache (no network). An empty/absent cache means a provider
   shows no models until the first `/model-sync`.

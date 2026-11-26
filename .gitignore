@@ -1,7 +1,8 @@
 .pi/
+.unipi/
 node_modules/
 *.log
-# user-local: real API keys / endpoint config
+# user-local config now lives in the pi agent dir (~/.pi/agent/providers.json);
+# these ignores are a safety net so real keys / cache never land in this repo
 extensions/model-provider-list/providers.json
-# runtime cache, rebuilt by /model-sync
 extensions/model-provider-list/models-cache.json

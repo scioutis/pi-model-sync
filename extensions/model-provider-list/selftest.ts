@@ -28,6 +28,11 @@ assert.equal(resolveKey("literal-key"), "literal-key");
 assert.equal(resolveKey("a$$b"), "a$b");
 assert.equal(resolveKey("$!bang"), "!bang");
 assert.equal(resolveKey(undefined), undefined);
+// --- resolveKey: !command branch --------------------------------------
+assert.equal(resolveKey("!echo hello"), "hello"); // command stdout becomes the key
+let cmdThrew = false;
+try { resolveKey("!exit 3"); } catch { cmdThrew = true; }
+assert.ok(cmdThrew, "! command with a non-zero exit should reject");
 
 // --- mapModel: precedence server > override > provider default > constant --
 const cfg: ProviderConfig = {
@@ -200,6 +205,25 @@ delete process.env.OPENAI_MODELS_CACHE;
     assert.ok(!/timed out/i.test(m), "cancel should not report as a timeout");
   }
   assert.ok(cancelled, "expected pre-aborted signal to reject");
+
+  // timeout: a fetch that hangs -> the deadline fires and reports a timeout
+  let hitTimeout = false;
+  try {
+    await fetchModels(
+      { name: "gw", baseUrl: "http://x/v1" },
+      undefined,
+      (async (_url: string, init?: { signal?: AbortSignal }) => {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("The operation was aborted.", "AbortError")));
+        });
+      }) as unknown as typeof fetch,
+      20, // short timeout so the test stays fast
+    );
+  } catch (e) {
+    hitTimeout = /timed out after 20ms/.test(String(e.message));
+  }
+  assert.ok(hitTimeout, "a hanging fetch must time out");
 
   console.log("model-provider-list selftest: all assertions passed");
 })().catch((e) => {

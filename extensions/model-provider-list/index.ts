@@ -6,8 +6,8 @@
  * the user runs /model-sync, so startup stays network-free. The built-in
  * /model picker (and pi --list-models) then exposes the cached catalog.
  *
- * Config: providers.json next to this file (override with $OPENAI_MODELS_CONFIG).
- * Cache:  models-cache.json next to this file (override with $OPENAI_MODELS_CACHE).
+ * Config: ~/.pi/agent/providers.json (override with $OPENAI_MODELS_CONFIG).
+ * Cache:  ~/.pi/agent/models-cache.json (override with $OPENAI_MODELS_CACHE).
  * Docs:   README.md in this directory.
  */
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -61,6 +61,9 @@ export default async function (pi: ExtensionAPI) {
           report.push(`${cfg.name} FAILED ${err} (kept ${(cache[cfg.name] ?? []).length} cached)`);
         }
       });
+      // Prune entries for providers no longer configured so the cache can't rot.
+      const configured = new Set(providers.map((p) => p.name));
+      for (const name of Object.keys(cache)) if (!configured.has(name)) delete cache[name];
       saveCache(cache);
       ctx.ui.notify(`model-sync — ${report.join(", ")}`, "info");
     },
