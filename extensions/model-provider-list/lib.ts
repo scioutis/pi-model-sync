@@ -59,6 +59,9 @@ export interface MappedModel {
   contextWindow: number;
   maxTokens: number;
   thinkingLevelMap?: Record<string, unknown>;
+  /** Pi compat flags. Pi ignores provider-level compat from extensions and
+   *  rebuilds models from definitions, so compat must ride on each model. */
+  compat?: Record<string, unknown>;
 }
 
 /** What an OpenAI-compatible /v1/models entry may carry. */

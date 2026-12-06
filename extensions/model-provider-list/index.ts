@@ -37,7 +37,9 @@ export default async function (pi: ExtensionAPI) {
       api: cfg.api ?? "openai-completions",
       headers: cfg.headers,
       compat: cfg.compat,
-      models,
+      // Pi drops provider-level compat for extension-registered providers and
+      // rebuilds each model from its definition, so stamp compat per model too.
+      models: cfg.compat ? models.map((m) => ({ ...m, compat: cfg.compat })) : models,
     });
 
   // Startup: serve the cached catalog (no network). Empty until the first
